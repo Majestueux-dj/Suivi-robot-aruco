@@ -1,0 +1,34 @@
+# Parametres des noeuds (les noms en tete correspondent aux noms des noeuds)
+
+detection_aruco:
+  ros__parameters:
+    use_sim_time: true
+    dictionnaire: DICT_4X4_50
+    id_cible: 0
+    taille_marqueur: 0.24      # cote du carre noir (m), voir generer_marqueur
+
+suivi_cible:
+  ros__parameters:
+    use_sim_time: true
+    frequence: 20.0            # Hz
+    distance_voulue: 1.0       # m
+    k_lin: 0.8
+    k_ang: 1.5
+    v_max: 0.5                 # m/s
+    w_max: 1.2                 # rad/s
+    acc_lin_max: 1.0           # m/s^2
+    acc_ang_max: 3.0           # rad/s^2
+    zone_morte_distance: 0.03  # m
+    zone_morte_angle: 0.02     # rad
+    filtre: 0.5
+    delai_perte: 0.5           # s
+    delai_recherche: 2.0       # s
+    w_recherche: 0.5           # rad/s
+
+cible_mobile:
+  ros__parameters:
+    use_sim_time: true
+    mode: lateral              # immobile, avant_arriere, lateral, cercle
+    vitesse: 0.25              # m/s
+    periode: 12.0              # s (aller-retour, modes lateral et avant_arriere)
+    rayon: 1.5                 # m (mode cercle)

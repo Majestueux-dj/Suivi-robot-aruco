@@ -1,0 +1,25 @@
+# bugprone-reserved-identifier desactive : les gardes d'en-tete PAQUET__FICHIER_HPP_
+# sont la convention imposee par ROS 2 (ament_cpplint)
+# Verifications statiques : bugs, C++ Core Guidelines, C++ moderne, performance
+Checks: >
+  bugprone-*,
+  cppcoreguidelines-*,
+  modernize-*,
+  performance-*,
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -readability-magic-numbers,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -readability-identifier-length,
+  -readability-uppercase-literal-suffix,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -bugprone-easily-swappable-parameters,
+  -readability-function-cognitive-complexity,
+  -modernize-avoid-bind,
+  -cppcoreguidelines-avoid-do-while,
+  -readability-math-missing-parentheses,
+  -bugprone-reserved-identifier
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*/suivi_aruco/include/.*'
+FormatStyle: file

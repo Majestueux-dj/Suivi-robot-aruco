@@ -1,0 +1,144 @@
+<?xml version="1.0"?>
+<!--
+  Robot mobile a roues differentielles avec une camera a l'avant.
+  Chassis 40 x 30 cm, 2 roues motrices de rayon 8 cm, une roue folle a l'arriere.
+  La camera est a 18 cm du sol, regarde droit devant (+X).
+-->
+<sdf version="1.9">
+  <model name="robot">
+
+    <link name="chassis">
+      <pose>0 0 0.1 0 0 0</pose>
+      <inertial>
+        <mass>2.0</mass>
+        <inertia>
+          <ixx>0.017</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.028</iyy><iyz>0</iyz>
+          <izz>0.042</izz>
+        </inertia>
+      </inertial>
+      <visual name="visuel">
+        <geometry><box><size>0.4 0.3 0.1</size></box></geometry>
+        <material>
+          <ambient>0.15 0.3 0.7 1</ambient>
+          <diffuse>0.15 0.3 0.7 1</diffuse>
+        </material>
+      </visual>
+      <collision name="collision">
+        <geometry><box><size>0.4 0.3 0.1</size></box></geometry>
+      </collision>
+
+      <!-- petit cube noir pour voir ou est la camera -->
+      <visual name="boitier_camera">
+        <pose>0.2 0 0.08 0 0 0</pose>
+        <geometry><box><size>0.03 0.06 0.04</size></box></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+
+      <sensor name="camera" type="camera">
+        <pose>0.22 0 0.08 0 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+        <visualize>true</visualize>
+        <topic>camera</topic>
+        <camera>
+          <camera_info_topic>camera_info</camera_info_topic>
+          <!-- 1.047 rad = 60 deg, la meme valeur est codee en secours dans noeud_detection.cpp -->
+          <horizontal_fov>1.047</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip><near>0.05</near><far>20</far></clip>
+        </camera>
+      </sensor>
+    </link>
+
+    <!-- roues : cylindres tournes de -90 deg autour de X pour que leur axe soit Y -->
+    <link name="roue_gauche">
+      <pose>0 0.175 0.08 -1.5707 0 0</pose>
+      <inertial>
+        <mass>0.3</mass>
+        <inertia>
+          <ixx>0.0005</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.0005</iyy><iyz>0</iyz>
+          <izz>0.001</izz>
+        </inertia>
+      </inertial>
+      <visual name="visuel">
+        <geometry><cylinder><radius>0.08</radius><length>0.04</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.08</radius><length>0.04</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <link name="roue_droite">
+      <pose>0 -0.175 0.08 -1.5707 0 0</pose>
+      <inertial>
+        <mass>0.3</mass>
+        <inertia>
+          <ixx>0.0005</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.0005</iyy><iyz>0</iyz>
+          <izz>0.001</izz>
+        </inertia>
+      </inertial>
+      <visual name="visuel">
+        <geometry><cylinder><radius>0.08</radius><length>0.04</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.08</radius><length>0.04</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <!-- roue folle : une sphere sans frottement -->
+    <link name="roue_folle">
+      <pose>-0.15 0 0.04 0 0 0</pose>
+      <inertial>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.0001</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.0001</iyy><iyz>0</iyz>
+          <izz>0.0001</izz>
+        </inertia>
+      </inertial>
+      <visual name="visuel">
+        <geometry><sphere><radius>0.04</radius></sphere></geometry>
+      </visual>
+      <collision name="collision">
+        <geometry><sphere><radius>0.04</radius></sphere></geometry>
+        <surface><friction><ode><mu>0</mu><mu2>0</mu2></ode></friction></surface>
+      </collision>
+    </link>
+
+    <joint name="joint_roue_gauche" type="revolute">
+      <parent>chassis</parent>
+      <child>roue_gauche</child>
+      <axis><xyz>0 0 1</xyz></axis>
+    </joint>
+    <joint name="joint_roue_droite" type="revolute">
+      <parent>chassis</parent>
+      <child>roue_droite</child>
+      <axis><xyz>0 0 1</xyz></axis>
+    </joint>
+    <joint name="joint_roue_folle" type="fixed">
+      <parent>chassis</parent>
+      <child>roue_folle</child>
+    </joint>
+
+    <!-- recoit /model/robot/cmd_vel et publie /model/robot/odometry -->
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>joint_roue_gauche</left_joint>
+      <right_joint>joint_roue_droite</right_joint>
+      <wheel_separation>0.35</wheel_separation>
+      <wheel_radius>0.08</wheel_radius>
+      <odom_publish_frequency>20</odom_publish_frequency>
+      <!-- nom complet : avec juste "cmd_vel", le plugin ecoute /cmd_vel -->
+      <topic>/model/robot/cmd_vel</topic>
+      <odom_topic>/model/robot/odometry</odom_topic>
+    </plugin>
+  </model>
+</sdf>
